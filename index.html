@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sidekick — Your AI coworker who shows up every day</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --purple: #534AB7; --purple-light: #EEEDFE; --purple-mid: #AFA9EC;
+    --green: #1D9E75; --green-light: #E1F5EE;
+    --ink: #1a1916; --ink-mid: #4a4845; --ink-light: #8a8880;
+    --cream: #FAF9F6; --cream-dark: #F0EEE9; --white: #ffffff;
+    --serif: 'Instrument Serif', Georgia, serif;
+    --sans: 'DM Sans', system-ui, sans-serif;
+  }
+  html { scroll-behavior: smooth; }
+  body { font-family: var(--sans); background: var(--cream); color: var(--ink); overflow-x: hidden; }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 20px 48px;
+    background: rgba(250,249,246,0.9); backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(83,74,183,0.08);
+  }
+  .nav-logo { font-family: var(--serif); font-size: 22px; color: var(--ink); text-decoration: none; letter-spacing: -0.3px; }
+  .nav-logo span { color: var(--purple); font-style: italic; }
+  .nav-links { display: flex; align-items: center; gap: 36px; }
+  .nav-links a { font-size: 14px; color: var(--ink-mid); text-decoration: none; transition: color .2s; }
+  .nav-links a:hover { color: var(--ink); }
+  .btn-nav { background: var(--ink); color: var(--cream); border: none; border-radius: 100px; padding: 10px 22px; font-size: 14px; font-weight: 500; font-family: var(--sans); cursor: pointer; text-decoration: none; transition: background .2s, transform .15s; }
+  .btn-nav:hover { background: var(--purple); transform: translateY(-1px); }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh; display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    padding: 120px 48px 80px; position: relative; overflow: hidden;
+    text-align: center;
+  }
+  .orb {
+    position: absolute; border-radius: 50%; pointer-events: none; filter: blur(60px);
+  }
+  .orb-1 { width: 500px; height: 500px; background: var(--purple-light); top: -80px; right: -120px; opacity: .7; }
+  .orb-2 { width: 400px; height: 400px; background: var(--green-light); bottom: -40px; left: -80px; opacity: .8; }
+
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: var(--white); border: 1px solid rgba(83,74,183,0.15);
+    border-radius: 100px; padding: 6px 16px 6px 8px;
+    font-size: 13px; color: var(--purple); margin-bottom: 36px;
+    animation: fadeUp .7s ease both;
+  }
+  .eyebrow-dot { width: 20px; height: 20px; border-radius: 50%; background: var(--green); display: flex; align-items: center; justify-content: center; }
+  .eyebrow-dot::after { content:''; width: 8px; height: 8px; border-radius: 50%; background: white; }
+
+  h1 {
+    font-family: var(--serif); font-size: clamp(54px, 7.5vw, 96px);
+    line-height: 1.04; letter-spacing: -2px; max-width: 880px;
+    margin-bottom: 28px; animation: fadeUp .7s .1s ease both;
+  }
+  h1 em { font-style: italic; color: var(--purple); }
+
+  .hero-sub {
+    font-size: 19px; font-weight: 300; color: var(--ink-mid);
+    max-width: 540px; line-height: 1.6; margin-bottom: 44px;
+    animation: fadeUp .7s .2s ease both;
+  }
+
+  .cta-row { display: flex; align-items: center; gap: 14px; animation: fadeUp .7s .3s ease both; }
+  .btn-primary { background: var(--purple); color: white; border: none; border-radius: 100px; padding: 16px 32px; font-size: 16px; font-weight: 500; font-family: var(--sans); cursor: pointer; text-decoration: none; transition: background .2s, transform .15s, box-shadow .2s; }
+  .btn-primary:hover { background: #3c3489; transform: translateY(-2px); box-shadow: 0 8px 28px rgba(83,74,183,.28); }
+  .btn-ghost { background: transparent; color: var(--ink-mid); border: 1px solid rgba(0,0,0,.12); border-radius: 100px; padding: 16px 28px; font-size: 16px; font-family: var(--sans); cursor: pointer; text-decoration: none; transition: all .2s; }
+  .btn-ghost:hover { border-color: var(--ink); color: var(--ink); }
+
+  .social-proof { margin-top: 56px; display: flex; align-items: center; gap: 14px; animation: fadeUp .7s .4s ease both; }
+  .avatars { display: flex; }
+  .avatars span { width: 32px; height: 32px; border-radius: 50%; border: 2px solid var(--cream); font-size: 11px; font-weight: 500; display: flex; align-items: center; justify-content: center; margin-left: -8px; }
+  .avatars span:first-child { margin-left: 0; }
+  .proof-text { font-size: 13px; color: var(--ink-light); }
+  .proof-text strong { color: var(--ink); font-weight: 500; }
+
+  /* CHAT DEMO */
+  .demo-section { padding: 80px 48px 100px; max-width: 1140px; margin: 0 auto; display: flex; align-items: center; gap: 80px; }
+  .demo-copy { flex: 1; max-width: 440px; }
+  .label { font-size: 12px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: var(--purple); margin-bottom: 16px; }
+  .demo-copy h2 { font-family: var(--serif); font-size: clamp(36px, 4vw, 54px); line-height: 1.08; letter-spacing: -.8px; margin-bottom: 20px; }
+  .demo-copy h2 em { font-style: italic; color: var(--purple); }
+  .demo-copy p { font-size: 17px; font-weight: 300; color: var(--ink-mid); line-height: 1.65; margin-bottom: 14px; }
+
+  .chat-window { flex: 1; max-width: 440px; background: var(--white); border-radius: 20px; border: 1px solid rgba(0,0,0,.07); overflow: hidden; box-shadow: 0 20px 60px rgba(0,0,0,.07); }
+  .chat-top { padding: 16px 20px; border-bottom: 1px solid rgba(0,0,0,.06); display: flex; align-items: center; gap: 10px; background: var(--cream); }
+  .av { width: 34px; height: 34px; border-radius: 50%; font-size: 12px; font-weight: 500; display: flex; align-items: center; justify-content: center; position: relative; }
+  .av.twin { background: var(--purple-light); color: var(--purple); }
+  .av.twin::after { content:''; position:absolute; width:9px; height:9px; border-radius:50%; background:var(--green); border:2px solid var(--cream); bottom:0; right:0; }
+  .av.user { background: var(--cream-dark); color: var(--ink-mid); }
+  .chat-top-info .name { font-size: 14px; font-weight: 500; }
+  .chat-top-info .status { font-size: 12px; color: var(--green); }
+  .msgs { padding: 20px; display: flex; flex-direction: column; gap: 12px; }
+  .msg { display: flex; gap: 10px; }
+  .msg.me { flex-direction: row-reverse; }
+  .bubble { max-width: 84%; padding: 10px 14px; border-radius: 14px; font-size: 13.5px; line-height: 1.5; background: var(--cream); border: 1px solid rgba(0,0,0,.06); color: var(--ink); }
+  .msg.me .bubble { background: var(--purple-light); border-color: rgba(83,74,183,.15); color: #26215C; }
+  .meeting-ref { margin-top: 8px; background: white; border: 1px solid rgba(0,0,0,.08); border-radius: 10px; padding: 10px 12px; font-size: 12px; }
+  .ref-label { font-size: 10px; text-transform: uppercase; letter-spacing: .05em; color: var(--ink-light); margin-bottom: 3px; }
+  .ref-title { font-weight: 500; color: var(--ink); }
+  .ref-meta { font-size: 11px; color: var(--ink-light); margin-top: 1px; }
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+  .chip { font-size: 12px; padding: 4px 10px; border-radius: 100px; cursor: pointer; border: 1px solid rgba(83,74,183,.2); color: var(--purple); background: var(--purple-light); transition: all .15s; }
+  .chip:hover { background: var(--purple); color: white; }
+  .typing { display: inline-flex; gap: 4px; padding: 4px 2px; align-items: center; }
+  .typing span { width: 5px; height: 5px; border-radius: 50%; background: var(--ink-light); animation: blink 1.2s infinite; }
+  .typing span:nth-child(2) { animation-delay: .2s; }
+  .typing span:nth-child(3) { animation-delay: .4s; }
+  @keyframes blink { 0%,60%,100%{opacity:.25} 30%{opacity:1} }
+
+  /* HOW IT WORKS */
+  .how { background: var(--ink); padding: 100px 48px; position: relative; overflow: hidden; }
+  .how::before { content:''; position:absolute; top:-200px; right:-200px; width:600px; height:600px; border-radius:50%; background:var(--purple); opacity:.07; pointer-events:none; }
+  .how-inner { max-width: 1100px; margin: 0 auto; }
+  .how-head { margin-bottom: 60px; }
+  .how-head .label { color: var(--purple-mid); }
+  .how-head h2 { font-family: var(--serif); font-size: clamp(40px, 5vw, 66px); line-height: 1.05; letter-spacing: -1px; color: white; max-width: 580px; }
+  .how-head h2 em { font-style: italic; color: var(--purple-mid); }
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; }
+  .step { background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.07); padding: 40px 34px; transition: background .2s; }
+  .step:hover { background: rgba(255,255,255,.07); }
+  .step:first-child { border-radius: 16px 0 0 16px; }
+  .step:last-child { border-radius: 0 16px 16px 0; }
+  .step-n { font-family: var(--serif); font-style: italic; font-size: 68px; color: rgba(255,255,255,.06); line-height: 1; margin-bottom: 18px; display: block; }
+  .step h3 { font-size: 20px; font-weight: 500; color: white; margin-bottom: 12px; }
+  .step p { font-size: 15px; font-weight: 300; color: rgba(255,255,255,.52); line-height: 1.65; }
+  .step-tag { display: inline-block; margin-top: 20px; font-size: 11px; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; background: rgba(83,74,183,.3); color: var(--purple-mid); border-radius: 100px; padding: 4px 12px; }
+
+  /* INTEGRATIONS */
+  .integrations { padding: 90px 48px; text-align: center; max-width: 920px; margin: 0 auto; }
+  .integrations h2 { font-family: var(--serif); font-size: clamp(34px, 4vw, 52px); line-height: 1.1; letter-spacing: -.8px; margin-bottom: 14px; }
+  .integrations h2 em { font-style: italic; color: var(--purple); }
+  .integrations > p { font-size: 17px; font-weight: 300; color: var(--ink-mid); max-width: 500px; margin: 0 auto 48px; }
+  .pills { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+  .pill { display: flex; align-items: center; gap: 8px; background: var(--white); border: 1px solid rgba(0,0,0,.08); border-radius: 100px; padding: 10px 18px; font-size: 14px; color: var(--ink); transition: border-color .2s, box-shadow .2s; }
+  .pill:hover { border-color: var(--purple-mid); box-shadow: 0 4px 16px rgba(83,74,183,.1); }
+  .pill-dot { width: 8px; height: 8px; border-radius: 50%; }
+
+  /* INTELLIGENCE */
+  .intel { background: var(--cream-dark); padding: 100px 48px; }
+  .intel-inner { max-width: 1100px; margin: 0 auto; display: flex; gap: 80px; align-items: center; }
+  .intel-copy { flex: 1; }
+  .intel-copy h2 { font-family: var(--serif); font-size: clamp(36px, 4vw, 54px); line-height: 1.08; letter-spacing: -.8px; margin-bottom: 20px; }
+  .intel-copy h2 em { font-style: italic; color: var(--purple); }
+  .intel-copy p { font-size: 17px; font-weight: 300; color: var(--ink-mid); line-height: 1.65; margin-bottom: 14px; }
+  .feat-list { list-style: none; margin-top: 28px; display: flex; flex-direction: column; gap: 11px; }
+  .feat-list li { display: flex; align-items: flex-start; gap: 10px; font-size: 15px; color: var(--ink-mid); line-height: 1.5; }
+  .feat-list li .check { width: 20px; height: 20px; border-radius: 50%; background: var(--green-light); border: 1.5px solid var(--green); flex-shrink: 0; display: flex; align-items: center; justify-content: center; margin-top: 1px; }
+  .feat-list li .check::after { content: ''; width: 6px; height: 4px; border-left: 1.5px solid var(--green); border-bottom: 1.5px solid var(--green); transform: rotate(-45deg) translateY(-1px); }
+
+  .intel-cards { flex: 1; display: flex; flex-direction: column; gap: 12px; }
+  .icard { background: white; border-radius: 16px; border: 1px solid rgba(0,0,0,.07); padding: 22px 24px; box-shadow: 0 4px 20px rgba(0,0,0,.05); transition: transform .2s; }
+  .icard:hover { transform: translateY(-2px); }
+  .icard-source { font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: .07em; color: var(--ink-light); margin-bottom: 8px; }
+  .icard-text { font-size: 15px; color: var(--ink); line-height: 1.5; margin-bottom: 10px; }
+  .icard-text strong { font-weight: 500; }
+  .itag { display: inline-block; font-size: 11px; padding: 3px 10px; border-radius: 100px; font-weight: 500; }
+  .itag-fu { background: #FAEEDA; color: #854F0B; }
+  .itag-pri { background: var(--purple-light); color: var(--purple); }
+  .itag-bl { background: #FCEBEB; color: #A32D2D; }
+
+  /* PRICING */
+  .pricing { padding: 100px 48px; max-width: 1000px; margin: 0 auto; text-align: center; }
+  .pricing h2 { font-family: var(--serif); font-size: clamp(36px, 4vw, 56px); line-height: 1.1; letter-spacing: -.8px; margin-bottom: 14px; }
+  .pricing h2 em { font-style: italic; color: var(--purple); }
+  .pricing > p { font-size: 17px; font-weight: 300; color: var(--ink-mid); max-width: 460px; margin: 0 auto 52px; }
+  .plans { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; text-align: left; }
+  .plan { background: white; border-radius: 20px; border: 1px solid rgba(0,0,0,.08); padding: 32px 28px; transition: box-shadow .2s, transform .2s; }
+  .plan:hover { transform: translateY(-3px); box-shadow: 0 12px 40px rgba(0,0,0,.08); }
+  .plan.hot { background: var(--purple); border-color: var(--purple); }
+  .plan-name { font-size: 12px; font-weight: 500; text-transform: uppercase; letter-spacing: .07em; color: var(--ink-light); margin-bottom: 12px; }
+  .plan.hot .plan-name { color: rgba(255,255,255,.55); }
+  .plan-price { font-family: var(--serif); font-size: 48px; letter-spacing: -1px; line-height: 1; }
+  .plan.hot .plan-price { color: white; }
+  .plan-mo { font-size: 14px; color: var(--ink-light); margin-bottom: 24px; }
+  .plan.hot .plan-mo { color: rgba(255,255,255,.5); }
+  .divider { height: 1px; background: rgba(0,0,0,.07); margin-bottom: 24px; }
+  .plan.hot .divider { background: rgba(255,255,255,.15); }
+  .plan-feats { list-style: none; display: flex; flex-direction: column; gap: 9px; margin-bottom: 28px; }
+  .plan-feats li { font-size: 14px; color: var(--ink-mid); display: flex; gap: 8px; }
+  .plan-feats li::before { content: '✓'; color: var(--green); font-weight: 500; flex-shrink: 0; }
+  .plan.hot .plan-feats li { color: rgba(255,255,255,.72); }
+  .plan.hot .plan-feats li::before { color: #9FE1CB; }
+  .pbtn { width: 100%; padding: 13px; border-radius: 100px; font-size: 14px; font-weight: 500; font-family: var(--sans); cursor: pointer; transition: all .2s; border: 1.5px solid; text-align: center; display: block; text-decoration: none; }
+  .pbtn-out { background: transparent; border-color: rgba(0,0,0,.15); color: var(--ink); }
+  .pbtn-out:hover { border-color: var(--ink); }
+  .pbtn-wh { background: white; border-color: white; color: var(--purple); }
+  .pbtn-wh:hover { background: var(--purple-light); }
+
+  /* FINAL CTA */
+  .finale { background: var(--ink); padding: 100px 48px; text-align: center; position: relative; overflow: hidden; }
+  .finale::before { content:''; position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); width:800px; height:800px; background: radial-gradient(circle, rgba(83,74,183,.14) 0%, transparent 70%); pointer-events:none; }
+  .finale h2 { font-family: var(--serif); font-size: clamp(40px, 6vw, 80px); line-height: 1.05; letter-spacing: -1.5px; color: white; max-width: 680px; margin: 0 auto 24px; }
+  .finale h2 em { font-style: italic; color: var(--purple-mid); }
+  .finale p { font-size: 18px; font-weight: 300; color: rgba(255,255,255,.45); max-width: 420px; margin: 0 auto 40px; }
+
+  /* FOOTER */
+  footer { padding: 36px 48px; border-top: 1px solid rgba(0,0,0,.07); display: flex; align-items: center; justify-content: space-between; }
+  .flogo { font-family: var(--serif); font-size: 18px; color: var(--ink); }
+  .flogo span { font-style: italic; color: var(--purple); }
+  .flinks { display: flex; gap: 28px; }
+  .flinks a { font-size: 13px; color: var(--ink-light); text-decoration: none; transition: color .2s; }
+  .flinks a:hover { color: var(--ink); }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp { from{opacity:0;transform:translateY(24px)} to{opacity:1;transform:translateY(0)} }
+  .reveal { opacity:0; transform:translateY(32px); transition:opacity .7s ease, transform .7s ease; }
+  .reveal.visible { opacity:1; transform:translateY(0); }
+  .d1{transition-delay:.1s} .d2{transition-delay:.2s} .d3{transition-delay:.3s}
+
+  @media (max-width: 768px) {
+    nav { padding: 16px 24px; }
+    .nav-links { display: none; }
+    .hero, .demo-section, .how, .integrations, .intel, .pricing, .finale, footer { padding-left: 24px; padding-right: 24px; }
+    .demo-section, .intel-inner { flex-direction: column; gap: 40px; }
+    .steps, .plans { grid-template-columns: 1fr; }
+    .step:first-child { border-radius: 16px 16px 0 0; }
+    .step:last-child { border-radius: 0 0 16px 16px; }
+    footer { flex-direction: column; gap: 16px; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="#" class="nav-logo">side<span>kick</span></a>
+  <div class="nav-links">
+    <a href="#how">How it works</a>
+    <a href="#integrations">Integrations</a>
+    <a href="#pricing">Pricing</a>
+  </div>
+  <a href="#" class="btn-nav">Get early access</a>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+
+  <div class="eyebrow">
+    <span class="eyebrow-dot"></span>
+    Now in early access &nbsp;·&nbsp; Free to start
+  </div>
+
+  <h1>Work feels easier when<br>someone's <em>beside you</em></h1>
+
+  <p class="hero-sub">
+    Sidekick is an AI coworker that knows your calendar, reads your meeting recaps, tracks every commitment — and shows up every morning ready to help you actually get things done.
+  </p>
+
+  <div class="cta-row">
+    <a href="#" class="btn-primary">Meet your sidekick</a>
+    <a href="#how" class="btn-ghost">See how it works</a>
+  </div>
+
+  <div class="social-proof">
+    <div class="avatars">
+      <span style="background:#EEEDFE;color:#3C3489">JR</span>
+      <span style="background:#E1F5EE;color:#085041">KM</span>
+      <span style="background:#FAEEDA;color:#633806">TS</span>
+      <span style="background:#FAECE7;color:#712B13">AL</span>
+    </div>
+    <p class="proof-text"><strong>240+ freelancers</strong> already on the waitlist</p>
+  </div>
+</section>
+
+<!-- CHAT DEMO -->
+<section class="demo-section">
+  <div class="demo-copy reveal">
+    <div class="label">Your AI coworker</div>
+    <h2>Not a bot.<br>A <em>presence.</em></h2>
+    <p>Most productivity tools wait for you to do something. Sidekick reaches out first — because it already knows what's on your plate.</p>
+    <p>It reads your calendar, ingests your meeting notes, and tracks every commitment. Then checks in at exactly the right moment.</p>
+  </div>
+
+  <div class="chat-window reveal d1">
+    <div class="chat-top">
+      <div class="av twin">AX</div>
+      <div class="chat-top-info">
+        <div class="name">Alex · your sidekick</div>
+        <div class="status">Working on Q4 content plan</div>
+      </div>
+    </div>
+    <div class="msgs">
+      <div class="msg">
+        <div class="av twin">AX</div>
+        <div class="bubble">
+          Morning! Saw you have a client call at 2pm with Meridian Co.
+          <div class="meeting-ref">
+            <div class="ref-label">From your meeting notes · last week</div>
+            <div class="ref-title">You promised a revised proposal by Friday</div>
+            <div class="ref-meta">Meridian Co. kickoff · Tue 18 Mar</div>
+          </div>
+          Want to block an hour this morning to knock it out first?
+          <div class="chips">
+            <span class="chip">Yes, block it</span>
+            <span class="chip">Not yet</span>
+          </div>
+        </div>
+      </div>
+      <div class="msg me">
+        <div class="av user">JR</div>
+        <div class="bubble">Yes please — and remind me 30 mins before the call</div>
+      </div>
+      <div class="msg">
+        <div class="av twin">AX</div>
+        <div class="bubble">Done. Focus block 9–10am, nudge at 1:30. Go get it 🎯</div>
+      </div>
+      <div class="msg">
+        <div class="av twin">AX</div>
+        <div class="bubble"><div class="typing"><span></span><span></span><span></span></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="how" id="how">
+  <div class="how-inner">
+    <div class="how-head reveal">
+      <div class="label">How it works</div>
+      <h2>Built around how you <em>actually</em> work</h2>
+    </div>
+    <div class="steps">
+      <div class="step reveal">
+        <span class="step-n">01</span>
+        <h3>Connect your world</h3>
+        <p>Link your calendar, Gmail or Outlook, and your meeting notetaker. Sidekick reads your schedule, commitments, and next steps — without you lifting a finger.</p>
+        <span class="step-tag">2-min setup</span>
+      </div>
+      <div class="step reveal d1">
+        <span class="step-n">02</span>
+        <h3>Your twin learns you</h3>
+        <p>Every day Sidekick builds a clearer picture of how you work — your peak hours, your recurring blockers, the tasks you tend to push back. It gets sharper over time.</p>
+        <span class="step-tag">Adaptive AI</span>
+      </div>
+      <div class="step reveal d2">
+        <span class="step-n">03</span>
+        <h3>It shows up. Every day.</h3>
+        <p>Morning briefings, focus sessions, stale commitment nudges, end-of-day recaps. Sidekick holds the thread of your work life so nothing slips through the cracks.</p>
+        <span class="step-tag">Always present</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- INTEGRATIONS -->
+<section class="integrations" id="integrations">
+  <div class="reveal">
+    <div class="label">Integrations</div>
+    <h2>Sidekick <em>reads your world</em></h2>
+    <p>No manual task entry. No copy-pasting from notes. It connects to what you already use.</p>
+  </div>
+  <div class="pills reveal d1">
+    <div class="pill"><span class="pill-dot" style="background:#4285F4"></span>Google Calendar</div>
+    <div class="pill"><span class="pill-dot" style="background:#0078D4"></span>Outlook Calendar</div>
+    <div class="pill"><span class="pill-dot" style="background:#1D9E75"></span>Granola</div>
+    <div class="pill"><span class="pill-dot" style="background:#FF5C35"></span>Fireflies</div>
+    <div class="pill"><span class="pill-dot" style="background:#000000"></span>Notion</div>
+    <div class="pill"><span class="pill-dot" style="background:#4D9CFF"></span>Linear</div>
+    <div class="pill"><span class="pill-dot" style="background:#E8612D"></span>Todoist</div>
+    <div class="pill"><span class="pill-dot" style="background:#F5A623"></span>Otter.ai</div>
+    <div class="pill"><span class="pill-dot" style="background:#534AB7"></span>More coming</div>
+  </div>
+</section>
+
+<!-- INTELLIGENCE -->
+<section class="intel">
+  <div class="intel-inner">
+    <div class="intel-copy reveal">
+      <div class="label">Intelligence layer</div>
+      <h2>It tracks what you <em>promised</em></h2>
+      <p>Every action item from every meeting. Every "I'll send that over by Friday." Every commitment that quietly falls through the cracks.</p>
+      <p>Sidekick reads your meeting recaps, extracts what matters, and follows up when things go stale — so you don't have to hold it all in your head.</p>
+      <ul class="feat-list">
+        <li><span class="check"></span>Surfaces overdue action items before they become problems</li>
+        <li><span class="check"></span>Prioritizes your day based on what actually matters right now</li>
+        <li><span class="check"></span>Asks about blockers before they derail a deadline</li>
+        <li><span class="check"></span>Learns which commitments you consistently deprioritize</li>
+      </ul>
+    </div>
+    <div class="intel-cards reveal d1">
+      <div class="icard">
+        <div class="icard-source">From Meridian Co. kickoff · 5 days ago</div>
+        <div class="icard-text">You committed to sending a <strong>revised proposal</strong> to Sarah by end of week. It hasn't been sent yet.</div>
+        <span class="itag itag-fu">Needs follow-up</span>
+      </div>
+      <div class="icard">
+        <div class="icard-source">Today's priority · based on your calendar</div>
+        <div class="icard-text">Client call at 2pm. Deep work window available <strong>9–11am</strong>. Best time to finish the proposal.</div>
+        <span class="itag itag-pri">High priority</span>
+      </div>
+      <div class="icard">
+        <div class="icard-source">Weekly pattern · detected this month</div>
+        <div class="icard-text">You've deferred "update portfolio" <strong>4 times this month.</strong> Want to break it into smaller steps?</div>
+        <span class="itag itag-bl">Recurring block</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section class="pricing" id="pricing">
+  <div class="reveal">
+    <div class="label">Pricing</div>
+    <h2>Start free. <em>Upgrade when it clicks.</em></h2>
+    <p>No credit card to start. Cancel anytime. Most people notice a difference in the first week.</p>
+  </div>
+  <div class="plans reveal d1">
+    <div class="plan">
+      <div class="plan-name">Free</div>
+      <div class="plan-price">$0</div>
+      <div class="plan-mo">forever</div>
+      <div class="divider"></div>
+      <ul class="plan-feats">
+        <li>1 AI twin</li>
+        <li>3 focus sessions / day</li>
+        <li>Calendar integration</li>
+        <li>Morning check-ins</li>
+        <li>7-day streak tracking</li>
+      </ul>
+      <a href="#" class="pbtn pbtn-out">Get started free</a>
+    </div>
+    <div class="plan hot">
+      <div class="plan-name">Pro</div>
+      <div class="plan-price">$12</div>
+      <div class="plan-mo">/month</div>
+      <div class="divider"></div>
+      <ul class="plan-feats">
+        <li>Unlimited focus sessions</li>
+        <li>Meeting notetaker sync</li>
+        <li>Action item tracking</li>
+        <li>Twin personality modes</li>
+        <li>Weekly recap emails</li>
+        <li>Notion &amp; Linear sync</li>
+      </ul>
+      <a href="#" class="pbtn pbtn-wh">Start Pro free — 14 days</a>
+    </div>
+    <div class="plan">
+      <div class="plan-name">Teams</div>
+      <div class="plan-price">$20</div>
+      <div class="plan-mo">/seat / month</div>
+      <div class="divider"></div>
+      <ul class="plan-feats">
+        <li>Everything in Pro</li>
+        <li>Accountability pods</li>
+        <li>Manager focus dashboard</li>
+        <li>Slack integration</li>
+        <li>SSO + admin controls</li>
+      </ul>
+      <a href="#" class="pbtn pbtn-out">Talk to us</a>
+    </div>
+  </div>
+</section>
+
+<!-- FINAL CTA -->
+<section class="finale">
+  <h2>Your most productive self was always one <em>sidekick</em> away</h2>
+  <p>Join 240+ freelancers on the waitlist. First month free, no card required.</p>
+  <a href="#" class="btn-primary" style="font-size:17px;padding:18px 38px">Meet your sidekick →</a>
+</section>
+
+<footer>
+  <div class="flogo">side<span>kick</span></div>
+  <div class="flinks">
+    <a href="#">Privacy</a>
+    <a href="#">Terms</a>
+    <a href="#">Blog</a>
+    <a href="#">Contact</a>
+  </div>
+</footer>
+
+<script>
+const obs = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.12 });
+document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+</script>
+</body>
+</html>
